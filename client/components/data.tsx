@@ -40,11 +40,13 @@ export function Table({ props }: { props: Props }) {
     return rec ? text(rec.label ?? rec.key) : text(col);
   });
   const rows = list(props.rows);
+  // Cells use a fixed width that grows, not flex: 1: on native, Yoga sizes flex: 1 cells from
+  // each row's own text when the table has no set width, so columns stop lining up.
   const feedback = useItemFeedback(`table:${propsKey(props.rows)}`, { comments: props.comments === true, editable: false });
 
   return (
     <InTableContext.Provider value={true}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={!compact}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={!compact} contentContainerStyle={{ minWidth: "100%" }}>
         <View
           style={{
             borderRadius: 8,
@@ -52,6 +54,7 @@ export function Table({ props }: { props: Props }) {
             borderColor: theme.colors.border,
             overflow: "hidden",
             minWidth: "100%",
+            flexGrow: 1,
           }}
         >
           <View
@@ -65,7 +68,7 @@ export function Table({ props }: { props: Props }) {
             {columns.map((col, idx) => (
               <View
                 key={`${col}:${idx}`}
-                style={{ flex: 1, minWidth: 110, paddingHorizontal: 10, paddingVertical: 8 }}
+                style={{ flexGrow: 1, width: 110, paddingHorizontal: 10, paddingVertical: 8 }}
               >
                 <Text style={{ color: theme.colors.foregroundMuted, fontSize: 12, fontWeight: "600" }}>
                   {col}
@@ -96,7 +99,7 @@ export function Table({ props }: { props: Props }) {
                   return (
                     <View
                       key={cIdx}
-                      style={{ flex: 1, minWidth: 110, paddingHorizontal: 10, paddingVertical: 8 }}
+                      style={{ flexGrow: 1, width: 110, paddingHorizontal: 10, paddingVertical: 8 }}
                     >
                       {isNode(cell) ? (
                         <RenderNode node={cell} />
